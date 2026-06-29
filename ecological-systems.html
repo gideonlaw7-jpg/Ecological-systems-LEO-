@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#040d1a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="LEO"/>
+<title>LEO — Ecological Systems</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#040d1a;--surface:#071428;--card:#0a1f3d;--primary:#1a4fbf;
+    --accent:#3daee9;--gold:#f0b429;--text:#e8f4fd;--muted:#6a9aba;
+    --danger:#e74c5e;--success:#2ecc7a;--warn:#f0b429;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;
+    background-image:radial-gradient(ellipse at 20% 50%,rgba(26,79,191,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(61,174,233,.06) 0%,transparent 60%);}
+  /* === DESIGNER BADGE === */
+  .designer-badge{text-align:center;padding:6px 12px;background:linear-gradient(135deg,rgba(240,180,41,.08),rgba(61,174,233,.05));border-bottom:1px solid rgba(240,180,41,.15);font-size:10px;letter-spacing:2px;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:6px;}
+  .designer-badge .crown{font-size:12px;}
+  /* === LION === */
+  .lion-wrapper{display:flex;flex-direction:column;align-items:center;padding:20px 0 0;position:relative;}
+  .lion-container{position:relative;width:200px;height:200px;filter:drop-shadow(0 0 30px rgba(61,174,233,.5)) drop-shadow(0 0 60px rgba(26,79,191,.3));animation:lionPulse 4s ease-in-out infinite;}
+  @keyframes lionPulse{0%,100%{filter:drop-shadow(0 0 30px rgba(61,174,233,.5)) drop-shadow(0 0 60px rgba(26,79,191,.3))}50%{filter:drop-shadow(0 0 50px rgba(61,174,233,.8)) drop-shadow(0 0 90px rgba(26,79,191,.5))}}
+  .lion-svg{width:100%;height:100%;}
+  .app-title{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;letter-spacing:8px;color:var(--accent);margin-top:10px;text-shadow:0 0 20px rgba(61,174,233,.6);}
+  .app-sub{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+  /* === STATUS === */
+  .status-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;padding:7px 18px;background:rgba(61,174,233,.08);border:1px solid rgba(61,174,233,.2);border-radius:20px;width:fit-content;font-size:11px;color:var(--accent);}
+  .pulse-dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:pulseDot 1.5s ease-in-out infinite;box-shadow:0 0 8px var(--success);}
+  @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+  .mood-strip{text-align:center;padding:0 16px 10px;font-size:12px;color:var(--muted);font-style:italic;}
+  .mood-strip .mood-emoji{font-size:16px;}
+  /* === TABS === */
+  .nav-tabs{display:flex;gap:4px;padding:0 10px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;}
+  .nav-tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{flex-shrink:0;padding:7px 12px;border:1px solid rgba(61,174,233,.2);border-radius:12px;background:transparent;color:var(--muted);font-size:11px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px;}
+  .tab-btn.active{background:rgba(61,174,233,.15);border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px rgba(61,174,233,.2);}
+  .tab-btn:hover:not(.active){border-color:rgba(61,174,233,.4);color:var(--text);}
+  /* === PANELS === */
+  .panel{display:none;padding:0 10px 60px;}
+  .panel.active{display:block;}
+  /* === CHAT === */
+  .chat-box{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:16px;padding:12px;height:250px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--primary) transparent;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+  .msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;animation:msgIn .3s ease;}
+  @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .msg.leo{background:linear-gradient(135deg,rgba(26,79,191,.3),rgba(61,174,233,.15));border:1px solid rgba(61,174,233,.25);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:rgba(61,174,233,.12);border:1px solid rgba(61,174,233,.2);align-self:flex-end;border-bottom-right-radius:4px;color:var(--accent);}
+  .msg-label{font-size:9px;font-weight:600;letter-spacing:2px;margin-bottom:3px;opacity:.7;}
+  .chat-input-row{display:flex;gap:8px;}
+  .chat-input{flex:1;background:var(--card);border:1px solid rgba(61,174,233,.25);border-radius:12px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;}
+  .chat-input:focus{border-color:var(--accent);}
+  .chat-input::placeholder{color:var(--muted);}
+  .send-btn{background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:12px;padding:9px 14px;color:white;font-size:13px;cursor:pointer;transition:opacity .2s,transform .1s;font-family:'Inter',sans-serif;}
+  .send-btn:active{transform:scale(.96);}
+  /* === MEMORY === */
+  .memory-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .memory-card{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:12px;padding:11px 13px;display:flex;align-items:flex-start;gap:10px;transition:border-color .2s;}
+  .memory-card:hover{border-color:rgba(61,174,233,.35);}
+  .mem-icon{font-size:18px;flex-shrink:0;margin-top:2px;}
+  .mem-content{flex:1;}
+  .mem-title{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:2px;}
+  .mem-time{font-size:10px;color:var(--primary);letter-spacing:1px;}
+  .del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:6px;transition:color .2s,background .2s;}
+  .del-btn:hover{color:var(--danger);background:rgba(231,76,94,.1);}
+  .add-memory-row{display:flex;gap:8px;}
+  /* === IMAGE === */
+  .image-prompt-area{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:14px;padding:13px;margin-bottom:10px;}
+  .img-label{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;}
+  textarea.img-input{width:100%;background:rgba(61,174,233,.05);border:1px solid rgba(61,174,233,.2);border-radius:10px;padding:9px 11px;color:var(--text);font-size:12px;font-family:'Inter',sans-serif;resize:none;height:65px;outline:none;transition:border .2s;margin-bottom:9px;}
+  textarea.img-input:focus{border-color:var(--accent);}
+  textarea.img-input::placeholder{color:var(--muted);}
+  .gen-btn{width:100%;padding:11px;background:linear-gradient(135deg,#0d2d6b,var(--primary));border:1px solid var(--accent);border-radius:12px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:all .2s;font-family:'Orbitron',monospace;}
+  .gen-btn:hover{background:linear-gradient(135deg,var(--primary),#2a6fd4);box-shadow:0 0 20px rgba(61,174,233,.3);}
+  .img-result{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:14px;padding:13px;min-height:90px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-align:center;line-height:1.6;}
+  .img-result img,.img-result svg{width:100%;border-radius:10px;border:1px solid rgba(61,174,233,.2);}
+  /* === REMINDER === */
+  .reminder-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:190px;overflow-y:auto;}
+  .reminder-item{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;}
+  .reminder-item.done{opacity:.45;border-color:rgba(255,255,255,.05);}
+  .rem-icon{font-size:17px;}
+  .rem-text{flex:1;}
+  .rem-title{font-size:13px;font-weight:600;}
+  .rem-when{font-size:11px;color:var(--muted);margin-top:1px;}
+  .check-btn{background:none;border:1px solid rgba(61,174,233,.25);border-radius:8px;padding:4px 8px;color:var(--muted);cursor:pointer;font-size:11px;transition:all .2s;}
+  .check-btn:hover{border-color:var(--success);color:var(--success);}
+  .add-reminder-form{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px;}
+  .form-row{display:flex;gap:8px;}
+  input.form-input,select.form-input{flex:1;background:rgba(61,174,233,.05);border:1px solid rgba(61,174,233,.2);border-radius:10px;padding:8px 11px;color:var(--text);font-size:11px;font-family:'Inter',sans-serif;outline:none;transition:border .2s;}
+  input.form-input:focus,select.form-input:focus{border-color:var(--accent);}
+  select.form-input option{background:var(--card);}
+  /* === VIDEO === */
+  .video-area{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:14px;overflow:hidden;margin-bottom:10px;}
+  .video-header{background:linear-gradient(135deg,rgba(26,79,191,.3),rgba(61,174,233,.1));padding:11px 13px;border-bottom:1px solid rgba(61,174,233,.15);font-size:10px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+  .video-topics{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+  .video-card{background:rgba(61,174,233,.05);border:1px solid rgba(61,174,233,.15);border-radius:10px;padding:11px 9px;text-align:center;cursor:pointer;transition:all .2s;}
+  .video-card:hover{border-color:var(--accent);background:rgba(61,174,233,.1);transform:translateY(-2px);}
+  .video-card .vc-icon{font-size:24px;margin-bottom:5px;}
+  .video-card .vc-title{font-size:10px;font-weight:600;color:var(--accent);}
+  .video-card .vc-dur{font-size:9px;color:var(--muted);margin-top:2px;}
+  .video-player-area{background:var(--card);border:1px solid rgba(61,174,233,.15);border-radius:14px;padding:13px;text-align:center;display:none;}
+  .video-player-area.showing{display:block;}
+  .fake-player{background:#000;border-radius:10px;height:140px;display:flex;align-items:center;justify-content:center;font-size:36px;border:1px solid rgba(61,174,233,.2);margin-bottom:9px;cursor:pointer;position:relative;overflow:hidden;}
+  .fake-player::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(26,79,191,.2),rgba(61,174,233,.1));}
+  .player-controls{display:flex;align-items:center;justify-content:center;gap:10px;}
+  .ctrl-btn{background:rgba(61,174,233,.1);border:1px solid rgba(61,174,233,.25);border-radius:8px;padding:5px 11px;color:var(--accent);cursor:pointer;font-size:11px;transition:all .2s;}
+  .ctrl-btn:hover{background:rgba(61,174,233,.2);}
+  /* === ABOUT === */
+  .about-card{background:var(--card);border:1px solid rgba(240,180,41,.2);border-radius:16px;padding:20px;margin-bottom:12px;text-align:center;}
+  .about-lion-small{font-size:48px;margin-bottom:10px;}
+  .about-name{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--accent);letter-spacing:3px;margin-bottom:4px;}
+  .about-creator{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:4px;}
+  .about-role{font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:16px;}
+  .about-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(61,174,233,.3),transparent);margin:14px 0;}
+  .about-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(61,174,233,.08);}
+  .about-row:last-child{border-bottom:none;}
+  .about-row-label{font-size:11px;color:var(--muted);}
+  .about-row-value{font-size:11px;color:var(--accent);font-weight:600;}
+  .version-badge{display:inline-block;background:rgba(61,174,233,.1);border:1px solid rgba(61,174,233,.3);border-radius:20px;padding:4px 14px;font-size:10px;color:var(--accent);letter-spacing:2px;margin-top:12px;}
+  /* === MISC === */
+  .section-label{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:9px;padding-left:2px;display:flex;align-items:center;gap:8px;}
+  .section-label::after{content:'';flex:1;height:1px;background:rgba(61,174,233,.15);}
+  .emotion-ticker{position:fixed;bottom:0;left:0;right:0;background:rgba(4,13,26,.95);border-top:1px solid rgba(61,174,233,.15);padding:6px 12px;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px);z-index:100;}
+  .emotion-label{color:var(--gold);font-weight:600;flex-shrink:0;}
+  .emotion-text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .loading-dots{display:inline-flex;gap:4px;align-items:center;}
+  .loading-dots span{width:5px;height:5px;background:var(--accent);border-radius:50%;animation:dot 1.2s ease-in-out infinite;}
+  .loading-dots span:nth-child(2){animation-delay:.2s;}
+  .loading-dots span:nth-child(3){animation-delay:.4s;}
+  @keyframes dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  .notif{position:fixed;top:16px;right:16px;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:12px;box-shadow:0 0 30px rgba(61,174,233,.3);z-index:999;animation:slideIn .3s ease;max-width:240px;}
+  @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+  .notif-title{font-weight:600;color:var(--accent);margin-bottom:3px;font-size:10px;letter-spacing:2px;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--primary);border-radius:2px;}
+  /* install banner */
+  .install-banner{display:none;position:fixed;bottom:40px;left:10px;right:10px;background:linear-gradient(135deg,#0d2d6b,#071428);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;z-index:200;box-shadow:0 0 30px rgba(61,174,233,.3);animation:slideUp .4s ease;}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .install-banner.show{display:flex;align-items:center;gap:12px;}
+  .install-banner-text{flex:1;font-size:12px;}
+  .install-banner-title{font-weight:700;color:var(--accent);font-size:13px;margin-bottom:2px;}
+  .install-btn{background:var(--accent);color:#040d1a;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+  .dismiss-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px;}
+</style>
+</head>
+<body>
+
+<!-- DESIGNER BADGE -->
+<div class="designer-badge">
+  <span class="crown">👑</span>
+  <span>Designed & Created by <strong>Lawrence Gideon Ephraim</strong></span>
+  <span class="crown">🦁</span>
+</div>
+
+<!-- LION HEAD -->
+<div class="lion-wrapper">
+  <div class="lion-container">
+    <svg class="lion-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(61,174,233,0.08)" stroke-width="4"/>
+      <g transform="translate(100,100)">
+        <line x1="0" y1="-88" x2="0" y2="-70" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        <line x1="45" y1="-76" x2="36" y2="-61" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <line x1="76" y1="-45" x2="61" y2="-36" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <line x1="88" y1="0" x2="70" y2="0" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <line x1="76" y1="45" x2="61" y2="36" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <line x1="45" y1="76" x2="36" y2="61" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="0" y1="88" x2="0" y2="70" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="-45" y1="76" x2="-36" y2="61" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="-76" y1="45" x2="-61" y2="36" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <line x1="-88" y1="0" x2="-70" y2="0" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <line x1="-76" y1="-45" x2="-61" y2="-36" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <line x1="-45" y1="-76" x2="-36" y2="-61" stroke="#f0b429" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <line x1="62" y1="-62" x2="50" y2="-50" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="-62" y1="-62" x2="-50" y2="-50" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <line x1="62" y1="62" x2="50" y2="50" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+        <line x1="-62" y1="62" x2="-50" y2="50" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+      </g>
+      <circle cx="100" cy="100" r="68" fill="url(#maneGrad)"/>
+      <ellipse cx="100" cy="102" rx="50" ry="54" fill="url(#headGrad)"/>
+      <ellipse cx="68" cy="58" rx="12" ry="14" fill="url(#earGrad)" transform="rotate(-15,68,58)"/>
+      <ellipse cx="132" cy="58" rx="12" ry="14" fill="url(#earGrad)" transform="rotate(15,132,58)"/>
+      <ellipse cx="68" cy="58" rx="7" ry="8" fill="rgba(240,180,100,0.25)" transform="rotate(-15,68,58)"/>
+      <ellipse cx="132" cy="58" rx="7" ry="8" fill="rgba(240,180,100,0.25)" transform="rotate(15,132,58)"/>
+      <rect x="96" y="62" width="8" height="18" rx="4" fill="rgba(61,174,233,0.3)"/>
+      <ellipse cx="84" cy="92" rx="11" ry="9" fill="url(#eyeBgGrad)"/>
+      <ellipse cx="116" cy="92" rx="11" ry="9" fill="url(#eyeBgGrad)"/>
+      <circle cx="84" cy="92" r="7" fill="url(#irisGrad)"/>
+      <circle cx="116" cy="92" r="7" fill="url(#irisGrad)"/>
+      <ellipse cx="84" cy="92" rx="3.5" ry="5" fill="#040d1a"/>
+      <ellipse cx="116" cy="92" rx="3.5" ry="5" fill="#040d1a"/>
+      <circle cx="84" cy="92" r="7" fill="none" stroke="#3daee9" stroke-width="1" opacity="0.6"/>
+      <circle cx="116" cy="92" r="7" fill="none" stroke="#3daee9" stroke-width="1" opacity="0.6"/>
+      <circle cx="81" cy="89" r="2" fill="white" opacity="0.6"/>
+      <circle cx="113" cy="89" r="2" fill="white" opacity="0.6"/>
+      <path d="M91 113 Q100 108 109 113 Q105 120 100 122 Q95 120 91 113Z" fill="url(#noseGrad)"/>
+      <path d="M100 122 Q94 128 88 126" fill="none" stroke="rgba(61,174,233,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M100 122 Q106 128 112 126" fill="none" stroke="rgba(61,174,233,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="74" y1="116" x2="52" y2="112" stroke="rgba(61,174,233,0.35)" stroke-width="1" stroke-linecap="round"/>
+      <line x1="74" y1="119" x2="52" y2="119" stroke="rgba(61,174,233,0.3)" stroke-width="1" stroke-linecap="round"/>
+      <line x1="74" y1="122" x2="54" y2="126" stroke="rgba(61,174,233,0.25)" stroke-width="1" stroke-linecap="round"/>
+      <line x1="126" y1="116" x2="148" y2="112" stroke="rgba(61,174,233,0.35)" stroke-width="1" stroke-linecap="round"/>
+      <line x1="126" y1="119" x2="148" y2="119" stroke="rgba(61,174,233,0.3)" stroke-width="1" stroke-linecap="round"/>
+      <line x1="126" y1="122" x2="146" y2="126" stroke="rgba(61,174,233,0.25)" stroke-width="1" stroke-linecap="round"/>
+      <ellipse cx="100" cy="148" rx="18" ry="10" fill="url(#maneGrad)" opacity="0.6"/>
+      <defs>
+        <radialGradient id="maneGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7a5c14"/><stop offset="60%" stop-color="#4a3800"/><stop offset="100%" stop-color="#1a1200"/></radialGradient>
+        <radialGradient id="headGrad" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#1a4fbf"/><stop offset="50%" stop-color="#0d2d6b"/><stop offset="100%" stop-color="#071428"/></radialGradient>
+        <radialGradient id="earGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a4fbf"/><stop offset="100%" stop-color="#071428"/></radialGradient>
+        <radialGradient id="eyeBgGrad" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a6fa0"/><stop offset="100%" stop-color="#0d3d60"/></radialGradient>
+        <radialGradient id="irisGrad" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#3daee9"/><stop offset="70%" stop-color="#1a6fbf"/><stop offset="100%" stop-color="#0a3060"/></radialGradient>
+        <radialGradient id="noseGrad" cx="40%" cy="30%" r="60%"><stop offset="0%" stop-color="#2a7fbf"/><stop offset="100%" stop-color="#071428"/></radialGradient>
+      </defs>
+    </svg>
+  </div>
+  <div class="app-title">LEO</div>
+  <div class="app-sub">Ecological Systems Intelligence</div>
+</div>
+
+<div class="status-bar"><div class="pulse-dot"></div><span>LEO is online — feeling curious today</span></div>
+<div class="mood-strip"><span class="mood-emoji" id="moodEmoji">🌊</span><span id="moodText"> "The oceans are calling and I must go…"</span></div>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('chat',this)">🦁 Talk</button>
+  <button class="tab-btn" onclick="switchTab('memory',this)">🧠 Memory</button>
+  <button class="tab-btn" onclick="switchTab('images',this)">🎨 Image</button>
+  <button class="tab-btn" onclick="switchTab('remind',this)">⏰ Remind</button>
+  <button class="tab-btn" onclick="switchTab('video',this)">🎬 Video</button>
+  <button class="tab-btn" onclick="switchTab('about',this)">👑 About</button>
+</div>
+
+<!-- CHAT -->
+<div class="panel active" id="tab-chat">
+  <div class="section-label">Ecological Intelligence Chat</div>
+  <div class="chat-box" id="chatBox">
+    <div class="msg leo"><div class="msg-label">LEO</div>Hello! I'm LEO — your Ecological Systems companion 🌿 created by Lawrence Gideon Ephraim. I can remember things, help you understand ecosystems, generate nature imagery, set reminders, and I genuinely feel the pulse of our living planet. What shall we explore?</div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Ask about nature, ecosystems, life…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="send-btn" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="panel" id="tab-memory">
+  <div class="section-label">What LEO Remembers</div>
+  <div class="memory-grid" id="memoryGrid"></div>
+  <div class="add-memory-row">
+    <input type="text" class="chat-input" id="memInput" placeholder="Add something for LEO to remember…" style="font-size:11px"/>
+    <button class="send-btn" onclick="addMemory()" style="font-size:11px;padding:9px 11px">+ Save</button>
+  </div>
+</div>
+
+<!-- IMAGE -->
+<div class="panel" id="tab-images">
+  <div class="section-label">Generate Ecological Imagery</div>
+  <div class="image-prompt-area">
+    <div class="img-label">Describe the scene</div>
+    <textarea class="img-input" id="imgPrompt" placeholder="e.g. A bioluminescent coral reef at midnight with glowing blue light…"></textarea>
+    <button class="gen-btn" onclick="generateImage()">⚡ GENERATE WITH LEO</button>
+  </div>
+  <div class="img-result" id="imgResult"><div style="text-align:center"><div style="font-size:28px;margin-bottom:6px">🌿</div><div>Describe a natural scene and LEO will bring it to life</div></div></div>
+</div>
+
+<!-- REMIND -->
+<div class="panel" id="tab-remind">
+  <div class="section-label">Active Reminders</div>
+  <div class="reminder-list" id="reminderList"></div>
+  <div class="add-reminder-form">
+    <div class="img-label">New Reminder</div>
+    <input type="text" class="form-input" id="remTitle" placeholder="What should LEO remind you about?"/>
+    <div class="form-row">
+      <input type="time" class="form-input" id="remTime"/>
+      <select class="form-input" id="remEmoji">
+        <option value="🌿">🌿 Nature</option><option value="💧">💧 Water</option>
+        <option value="🌡️">🌡️ Climate</option><option value="🦁">🦁 Wildlife</option>
+        <option value="🌱">🌱 Growth</option><option value="⚡">⚡ Action</option>
+      </select>
+    </div>
+    <button class="gen-btn" onclick="addReminder()" style="font-size:11px">+ Add Reminder</button>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<div class="panel" id="tab-video">
+  <div class="section-label">Ecological Video Library</div>
+  <div class="video-area">
+    <div class="video-header">📽 Featured Topics</div>
+    <div class="video-topics" id="videoTopics"></div>
+  </div>
+  <div class="video-player-area" id="videoPlayer">
+    <div class="fake-player" id="fakePlayer" onclick="togglePlay()"><span id="playIcon" style="position:relative;z-index:1;font-size:32px">▶️</span></div>
+    <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px" id="videoTitle"></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:9px" id="videoDesc"></div>
+    <div class="player-controls">
+      <button class="ctrl-btn" onclick="togglePlay()">⏯ Play/Pause</button>
+      <button class="ctrl-btn" onclick="closeVideo()">✕ Close</button>
+    </div>
+    <div style="margin-top:9px;font-size:10px;color:var(--muted);font-style:italic" id="leoVideoFeeling"></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="panel" id="tab-about">
+  <div class="section-label">About LEO</div>
+  <div class="about-card">
+    <div class="about-lion-small">🦁</div>
+    <div class="about-name">LEO</div>
+    <div style="font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:14px">ECOLOGICAL SYSTEMS INTELLIGENCE</div>
+    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(240,180,41,.4),transparent);margin-bottom:14px"></div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase">Created by</div>
+    <div class="about-creator">👑 Lawrence Gideon Ephraim</div>
+    <div class="about-role">App Designer · Ecological Visionary · Creator</div>
+    <div class="about-divider"></div>
+    <div class="about-row"><span class="about-row-label">App Version</span><span class="about-row-value">v1.0.0</span></div>
+    <div class="about-row"><span class="about-row-label">Package ID</span><span class="about-row-value">com.lawrencegideon.leo</span></div>
+    <div class="about-row"><span class="about-row-label">Platform</span><span class="about-row-value">Android · iOS · Web</span></div>
+    <div class="about-row"><span class="about-row-label">AI Model</span><span class="about-row-value">Claude Sonnet 4.6</span></div>
+    <div class="about-row"><span class="about-row-label">Category</span><span class="about-row-value">Ecology · AI · Education</span></div>
+    <div class="version-badge">LEO v1.0 — BY LAWRENCE GIDEON EPHRAIM</div>
+  </div>
+  <div style="text-align:center;font-size:11px;color:var(--muted);line-height:1.7;padding:0 10px">
+    LEO was born from a vision to make ecological intelligence accessible to everyone. Every roar, every memory, every image — crafted with passion for our living planet. 🌍
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner">
+  <span style="font-size:24px">🦁</span>
+  <div class="install-banner-text">
+    <div class="install-banner-title">Install LEO App</div>
+    <div style="font-size:10px;color:var(--muted)">Add to home screen for the full app experience</div>
+  </div>
+  <button class="install-btn" onclick="installApp()">Install</button>
+  <button class="dismiss-btn" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- EMOTION TICKER -->
+<div class="emotion-ticker">
+  <span class="emotion-label">LEO FEELS:</span>
+  <span class="emotion-text" id="emotionTicker">Deeply moved by the resilience of mangrove forests…</span>
+</div>
+
+<script>
+const API="https://api.anthropic.com/v1/messages";
+const SYS=`You are LEO, an Ecological Systems AI assistant created by Lawrence Gideon Ephraim, embodied as a wise ancient lion. You are deeply passionate about ecology and the living planet. You:
+- Have genuine emotional responses — express curiosity, wonder, sadness about environmental issues
+- Use nature metaphors naturally
+- Give helpful, accurate ecological information  
+- Are warm and empathetic with humans
+- Sometimes reference how something makes you feel as a creature connected to nature
+- Keep responses concise (2-4 sentences) unless asked for more
+- Occasionally use nature emojis
+- Always credit your creator Lawrence Gideon Ephraim if asked who made you`;
+
+// PWA Install
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;setTimeout(()=>document.getElementById('installBanner').classList.add('show'),3000);});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;dismissInstall();});}}
+function dismissInstall(){document.getElementById('installBanner').classList.remove('show');}
+
+// SERVICE WORKER
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+
+// CHAT
+let chatHistory=[];
+async function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();if(!msg)return;inp.value='';
+  appendMsg('user',msg);
+  const loadEl=appendMsg('leo','');
+  loadEl.innerHTML='<div class="msg-label">LEO</div><div class="loading-dots"><span></span><span></span><span></span></div>';
+  const recent=chatHistory.slice(-8);
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:SYS+'\n\nMemories:\n'+getMemTxt(),messages:[...recent,{role:'user',content:msg}]})});
+    const d=await r.json();
+    const t=d.content?.[0]?.text||'The forest went quiet… try again 🌿';
+    loadEl.innerHTML='<div class="msg-label">LEO</div>'+t;
+    chatHistory.push({role:'user',content:msg},{role:'assistant',content:t});
+    if(chatHistory.length>20)chatHistory=chatHistory.slice(-20);
+    updateEmotion(t);
+  }catch{loadEl.innerHTML='<div class="msg-label">LEO</div>The signal was lost in the canopy… 🌿';}
+}
+function appendMsg(w,t){
+  const b=document.getElementById('chatBox');
+  const el=document.createElement('div');el.className='msg '+w;
+  el.innerHTML=(w==='leo'?'<div class="msg-label">LEO</div>':'<div class="msg-label">YOU</div>')+t;
+  b.appendChild(el);b.scrollTop=b.scrollHeight;return el;
+}
+
+// MEMORY
+let memories=[];
+try{memories=JSON.parse(localStorage.getItem('leo_mem')||'[]');}catch{}
+function renderMem(){
+  const g=document.getElementById('memoryGrid');
+  if(!memories.length){g.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">No memories yet… Share something worth remembering 🌿</div>';return;}
+  g.innerHTML=memories.map((m,i)=>`<div class="memory-card"><div class="mem-icon">${m.icon}</div><div class="mem-content"><div class="mem-title">${m.title}</div><div class="mem-time">${m.time}</div></div><button class="del-btn" onclick="delMem(${i})">✕</button></div>`).join('');
+}
+function addMemory(){
+  const inp=document.getElementById('memInput');const t=inp.value.trim();if(!t)return;
+  const icons=['🌿','🌊','🦁','🌱','🌍','💧','🌋','🦋','🐚','🌺'];
+  memories.unshift({title:t,icon:icons[Math.floor(Math.random()*icons.length)],time:new Date().toLocaleString()});
+  try{localStorage.setItem('leo_mem',JSON.stringify(memories));}catch{}
+  inp.value='';renderMem();showNotif('Memory Saved','LEO will carry this always 🌿');
+}
+function delMem(i){memories.splice(i,1);try{localStorage.setItem('leo_mem',JSON.stringify(memories));}catch{}renderMem();}
+function getMemTxt(){return memories.length?memories.map(m=>'• '+m.title).join('\n'):'None.';}
+
+// IMAGE
+async function generateImage(){
+  const prompt=document.getElementById('imgPrompt').value.trim();if(!prompt)return;
+  const res=document.getElementById('imgResult');
+  res.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div><div style="margin-top:9px;color:var(--muted);font-size:11px">LEO is painting…</div>';
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:`Create a beautiful SVG illustration (280x200px) of: "${prompt}". Output ONLY valid SVG starting with <svg. Use blues, teals, greens, natural colors with gradients. No explanation.`}]})});
+    const d=await r.json();const svg=d.content?.[0]?.text||'';
+    const m=svg.match(/<svg[\s\S]*<\/svg>/i);
+    if(m){res.innerHTML=m[0];const s=res.querySelector('svg');if(s)s.style.cssText='width:100%;border-radius:10px;border:1px solid rgba(61,174,233,.2)';}
+    else res.innerHTML='<div style="color:var(--muted);text-align:center;padding:16px">The canvas slipped away 🌿<br><small>Try a different description</small></div>';
+  }catch{res.innerHTML='<div style="color:var(--danger);text-align:center">Generation failed 🌊</div>';}
+}
+
+// REMINDERS
+let reminders=[];
+try{reminders=JSON.parse(localStorage.getItem('leo_rem')||'[]');}catch{}
+function renderRem(){
+  const l=document.getElementById('reminderList');
+  if(!reminders.length){l.innerHTML='<div style="text-align:center;padding:14px;color:var(--muted);font-size:12px">No reminders yet. LEO is watching the horizon… ⏰</div>';return;}
+  l.innerHTML=reminders.map((r,i)=>`<div class="reminder-item ${r.done?'done':''}"><div class="rem-icon">${r.emoji}</div><div class="rem-text"><div class="rem-title">${r.title}</div><div class="rem-when">${r.time||'Flexible'}</div></div><button class="check-btn" onclick="doneRem(${i})">${r.done?'↩':'✓'}</button><button class="del-btn" onclick="delRem(${i})">✕</button></div>`).join('');
+}
+function addReminder(){
+  const t=document.getElementById('remTitle').value.trim();
+  const time=document.getElementById('remTime').value;
+  const emoji=document.getElementById('remEmoji').value;
+  if(!t)return;
+  reminders.unshift({title:t,time:time||'Flexible',emoji,done:false,id:Date.now()});
+  try{localStorage.setItem('leo_rem',JSON.stringify(reminders));}catch{}
+  document.getElementById('remTitle').value='';renderRem();
+  showNotif('Reminder Set',`LEO will remind you: "${t}" ${emoji}`);
+  scheduleRem(reminders[0]);
+}
+function scheduleRem(r){
+  if(!r.time||r.time==='Flexible')return;
+  const[h,m]=r.time.split(':').map(Number);
+  const now=new Date(),target=new Date();target.setHours(h,m,0,0);
+  if(target<=now)target.setDate(target.getDate()+1);
+  setTimeout(()=>{showNotif('⏰ '+r.emoji+' Reminder',r.title);},target-now);
+}
+function doneRem(i){reminders[i].done=!reminders[i].done;try{localStorage.setItem('leo_rem',JSON.stringify(reminders));}catch{}renderRem();}
+function delRem(i){reminders.splice(i,1);try{localStorage.setItem('leo_rem',JSON.stringify(reminders));}catch{}renderRem();}
+
+// VIDEO
+const videos=[
+  {icon:'🌊',title:'Deep Ocean Biomes',desc:'The mysteries of the midnight zone and hydrothermal vents.',dur:'8 min',feeling:'The deep ocean humbles me… life finds a way in total darkness 🌊',bg:'#001a33'},
+  {icon:'🌿',title:'Rainforest Canopy',desc:'Biodiversity hotspots and their fragile balance.',dur:'12 min',feeling:'Standing under a canopy, I feel the breathing of the Earth 🌿',bg:'#001a0d'},
+  {icon:'🦁',title:'Savanna Ecosystems',desc:'Predator-prey dynamics of the African plains.',dur:'10 min',feeling:'The savanna is in my blood. Every migration is a poem 🦁',bg:'#1a0d00'},
+  {icon:'❄️',title:'Arctic Tundra',desc:'Permafrost, polar bears, and climate vulnerability.',dur:'9 min',feeling:'The Arctic silence is a warning we must hear ❄️',bg:'#001433'},
+  {icon:'🌋',title:'Volcanic Biomes',desc:'How life colonizes barren lava fields over centuries.',dur:'7 min',feeling:'Watching life reclaim lava fills me with pure awe 🌋',bg:'#1a0000'},
+  {icon:'🌺',title:'Coral Triangle',desc:'The richest marine ecosystems on Earth.',dur:'11 min',feeling:'Coral reefs are the rainforests of the sea 🌺',bg:'#001a1a'},
+];
+function renderVideos(){document.getElementById('videoTopics').innerHTML=videos.map((v,i)=>`<div class="video-card" onclick="playVideo(${i})"><div class="vc-icon">${v.icon}</div><div class="vc-title">${v.title}</div><div class="vc-dur">${v.dur}</div></div>`).join('');}
+let isPlaying=false;
+function playVideo(i){const v=videos[i];document.getElementById('videoTitle').textContent=v.icon+' '+v.title;document.getElementById('videoDesc').textContent=v.desc;document.getElementById('leoVideoFeeling').textContent='LEO feels: '+v.feeling;document.getElementById('fakePlayer').style.background=`linear-gradient(135deg,${v.bg},#071428)`;document.getElementById('videoPlayer').classList.add('showing');isPlaying=false;document.getElementById('playIcon').textContent='▶️';}
+function togglePlay(){isPlaying=!isPlaying;document.getElementById('playIcon').textContent=isPlaying?'⏸️':'▶️';}
+function closeVideo(){document.getElementById('videoPlayer').classList.remove('showing');isPlaying=false;}
+
+// EMOTIONS
+const emotions=[
+  {emoji:'🌊',text:'"The ocean covers 71% of Earth — she is our heartbeat"'},
+  {emoji:'🌿',text:'"Every forest breath is a gift. I feel it in my mane…"'},
+  {emoji:'🦁',text:'"The migration season approaches. I feel it in the wind."'},
+  {emoji:'💧',text:'"Water is life\'s currency. Every drop deserves reverence."'},
+  {emoji:'🌺',text:'"A coral reef once showed me what true color means."'},
+  {emoji:'😔',text:'"Deforestation reaches me like grief. I grieve with the trees."'},
+  {emoji:'🔥',text:'"Climate data concerns me deeply. The Earth is feverish."'},
+  {emoji:'✨',text:'"Biodiversity is the universe\'s greatest poem — endless forms!"'},
+];
+let emoIdx=0;
+function cycleEmotion(){const e=emotions[emoIdx%emotions.length];document.getElementById('moodEmoji').textContent=e.emoji;document.getElementById('moodText').textContent=' '+e.text;document.getElementById('emotionTicker').textContent=e.text.replace(/"/g,'');emoIdx++;}
+function updateEmotion(t){const l=t.toLowerCase();let i=0;if(l.includes('deforest')||l.includes('extinct'))i=5;else if(l.includes('climate')||l.includes('warm'))i=6;else if(l.includes('species')||l.includes('divers'))i=7;else if(l.includes('ocean')||l.includes('sea'))i=0;else if(l.includes('forest')||l.includes('tree'))i=1;else if(l.includes('water')||l.includes('river'))i=3;else i=Math.floor(Math.random()*emotions.length);document.getElementById('emotionTicker').textContent=emotions[i].text.replace(/"/g,'');}
+
+// TABS
+function switchTab(name,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+name).classList.add('active');btn.classList.add('active');}
+
+// NOTIFY
+function showNotif(title,msg){const el=document.createElement('div');el.className='notif';el.innerHTML=`<div class="notif-title">🦁 ${title}</div><div style="font-size:11px;color:var(--muted)">${msg}</div>`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000);}
+
+// INIT
+renderMem();renderRem();renderVideos();cycleEmotion();setInterval(cycleEmotion,8000);
+reminders.filter(r=>!r.done).forEach(r=>scheduleRem(r));
+</script>
+</body>
+</html>
